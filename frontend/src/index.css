@@ -1,0 +1,322 @@
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans",
+    "Droid Sans", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #fafafa;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+/* Elegant flower shop color palette with soft, sophisticated colors */
+:root {
+  /* Primary Colors - Soft and Elegant */
+  --primary-rose: #e8b4bc;
+  --primary-rose-dark: #d89ba5;
+  --primary-rose-light: #f5d5db;
+
+  /* Secondary Colors - Natural Greens */
+  --secondary-sage: #9caf88;
+  --secondary-sage-dark: #7a9668;
+  --secondary-sage-light: #c5d4b8;
+
+  /* Accent Colors */
+  --accent-lavender: #c8b8db;
+  --accent-peach: #f4c2a8;
+  --accent-cream: #faf6f1;
+
+  /* Neutrals */
+  --neutral-dark: #4a4a4a;
+  --neutral-medium: #8a8a8a;
+  --neutral-light: #e5e5e5;
+  --neutral-white: #ffffff;
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, #e8b4bc 0%, #c8b8db 100%);
+  --gradient-secondary: linear-gradient(135deg, #9caf88 0%, #c5d4b8 100%);
+}
+
+/* Custom color classes */
+.text-primary-rose {
+  color: var(--primary-rose-dark) !important;
+}
+
+.text-secondary-sage {
+  color: var(--secondary-sage-dark) !important;
+}
+
+.text-accent-lavender {
+  color: var(--accent-lavender) !important;
+}
+
+.bg-primary-rose {
+  background-color: var(--primary-rose) !important;
+}
+
+.bg-secondary-sage {
+  background-color: var(--secondary-sage) !important;
+}
+
+.bg-accent-cream {
+  background-color: var(--accent-cream) !important;
+}
+
+.bg-gradient-primary {
+  background: var(--gradient-primary) !important;
+}
+
+.bg-gradient-secondary {
+  background: var(--gradient-secondary) !important;
+}
+
+/* Elegant button styles with new color palette */
+.btn-primary {
+  background: var(--gradient-primary);
+  border: none;
+  color: white;
+  font-weight: 500;
+  padding: 0.5rem 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #d89ba5 0%, #b8a0cc 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(232, 180, 188, 0.4);
+}
+
+.btn-outline-primary {
+  border: 2px solid var(--primary-rose);
+  color: var(--primary-rose-dark);
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--primary-rose);
+  border-color: var(--primary-rose);
+  color: white;
+  transform: translateY(-2px);
+}
+
+.btn-success {
+  background: var(--gradient-secondary);
+  border: none;
+  color: white;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.btn-success:hover {
+  background: linear-gradient(135deg, #7a9668 0%, #a8c294 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(156, 175, 136, 0.4);
+}
+
+/* Elegant carousel with sophisticated styling */
+.hero-carousel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 0 30px 30px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.carousel-item {
+  height: 650px;
+  position: relative;
+}
+
+.carousel-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(232, 180, 188, 0.85) 0%, rgba(200, 184, 219, 0.85) 100%);
+  z-index: 1;
+}
+
+.carousel-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carousel-caption-custom {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  text-align: center;
+  width: 90%;
+  max-width: 800px;
+}
+
+.carousel-caption-custom h1 {
+  font-size: 4rem;
+  font-weight: 700;
+  color: white;
+  text-shadow: 2px 4px 8px rgba(0, 0, 0, 0.2);
+  margin-bottom: 1.5rem;
+  letter-spacing: -1px;
+  animation: fadeInUp 1s ease;
+}
+
+.carousel-caption-custom p {
+  font-size: 1.5rem;
+  color: rgba(255, 255, 255, 0.95);
+  margin-bottom: 2rem;
+  font-weight: 300;
+  text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.2);
+  animation: fadeInUp 1s ease 0.2s backwards;
+}
+
+.carousel-caption-custom .btn {
+  animation: fadeInUp 1s ease 0.4s backwards;
+  padding: 1rem 3rem;
+  font-size: 1.1rem;
+  border-radius: 50px;
+  background: white;
+  color: var(--primary-rose-dark);
+  border: none;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+}
+
+.carousel-caption-custom .btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  background: var(--accent-cream);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.carousel-control-prev,
+.carousel-control-next {
+  width: 60px;
+  height: 60px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  opacity: 0.8;
+  transition: all 0.3s ease;
+}
+
+.carousel-control-prev {
+  left: 30px;
+}
+
+.carousel-control-next {
+  right: 30px;
+}
+
+.carousel-control-prev:hover,
+.carousel-control-next:hover {
+  opacity: 1;
+  background: white;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+  width: 30px;
+  height: 30px;
+  background-size: 100%;
+  filter: invert(0.5);
+}
+
+.carousel-indicators {
+  bottom: 30px;
+  z-index: 2;
+}
+
+.carousel-indicators button {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.6);
+  border: 2px solid white;
+  transition: all 0.3s ease;
+}
+
+.carousel-indicators button.active {
+  width: 40px;
+  border-radius: 10px;
+  background-color: white;
+}
+
+/* Card styles with new elegant design */
+.card {
+  border: none;
+  border-radius: 15px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12) !important;
+}
+
+.card-img-top {
+  transition: transform 0.5s ease;
+}
+
+.card:hover .card-img-top {
+  transform: scale(1.05);
+}
+
+/* Feature cards */
+.feature-card {
+  border-radius: 20px;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #ffffff 0%, var(--accent-cream) 100%);
+}
+
+.feature-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1) !important;
+}
+
+.feature-card i {
+  transition: transform 0.3s ease;
+}
+
+.feature-card:hover i {
+  transform: scale(1.1);
+}
+
+/* Badge styles */
+.badge {
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.badge.bg-primary {
+  background: var(--gradient-primary) !important;
+}
+
+/* Text colors for prices */
+.text-success {
+  color: var(--secondary-sage-dark) !important;
+  font-weight: 600;
+}

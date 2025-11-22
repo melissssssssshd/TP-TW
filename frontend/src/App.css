@@ -1,0 +1,169 @@
+
+#root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+.card {
+  padding: 2em;
+}
+
+.read-the-docs {
+  color: #888;
+}
+
+/* Styles pour le panneau de statistiques */
+.stats-panel {
+  background-color: var(--rose-soft);
+  border-radius: 8px;
+  padding: 20px;
+  margin: 20px 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.stats-panel h2 {
+  color: var(--rose-dark);
+  margin-bottom: 20px;
+  font-size: 1.5rem;
+}
+
+.stats-grid {
+  display: flex;
+  gap: 20px;
+  margin: 15px 0;
+}
+
+.stat-card {
+  background: var(--white);
+  padding: 20px;
+  border-radius: 8px;
+  flex: 1;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+}
+
+.stat-card h3 {
+  margin: 0 0 10px 0;
+  font-size: 1rem;
+  color: var(--dark);
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: bold;
+  color: var(--rose-primary);
+  margin: 0;
+}
+
+.history {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rose-light);
+}
+
+.history h3 {
+  margin-bottom: 15px;
+  font-size: 1.2rem;
+  color: var(--rose-dark);
+}
+
+.history-grid {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px 0;
+}
+
+.history-item {
+  background: var(--white);
+  padding: 12px 15px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 100px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.history-item span:first-child {
+  font-size: 0.8rem;
+  color: var(--dark);
+  margin-bottom: 5px;
+}
+
+.history-item span:last-child {
+  font-weight: bold;
+  color: var(--rose-primary);
+}
+
+:root {
+  --rose-primary: #e88bb1;
+  --rose-dark: #c96c90;
+  --rose-light: #f7d8e5;
+  --rose-soft: #fff5f8;
+  --white: #ffffff;
+  --success: #28a745;
+  --info: #17a2b8;
+  --warning: #ffc107;
+  --danger: #dc3545;
+  --light: #f8f9fa;
+  --dark: #343a40;
+}
+
+html, body {
+  background: var(--rose-soft);
+}
+
+/* Navbar - rosy theme */
+.navbar-pink {
+  background: linear-gradient(135deg, var(--rose-light), var(--rose-primary)) !important;
+  box-shadow: 0 6px 20px rgba(201, 108, 144, 0.20);
+}
+
+.navbar-brand, .nav-link {
+  color: var(--white) !important;
+}
+
+.nav-link {
+  transition: color .2s ease, transform .2s ease;
+}
+
+.nav-link:hover {
+  color: #ffe9f1 !important;
+  transform: translateY(-1px);
+}

@@ -1,0 +1,48 @@
+{
+  "1": {
+    "count": 2,
+    "likedBy": [
+      "user_cw5vxm3h1",
+      "user_eyJ1c2VyQWdlbnQi"
+    ]
+  },
+  "2": {
+    "count": 3,
+    "likedBy": [
+      "user_cw5vxm3h1",
+      "user_ciki75ag1",
+      "user_eyJ1c2VyQWdlbnQi"
+    ]
+  },
+  "3": {
+    "count": 3,
+    "likedBy": [
+      "user_cw5vxm3h1",
+      "user_ciki75ag1",
+      "user_eyJ1c2VyQWdlbnQi"
+    ]
+  },
+  "4": {
+    "count": 3,
+    "likedBy": [
+      "user_cw5vxm3h1",
+      "user_eyJ1c2VyQWdlbnQi",
+      "user_ciki75ag1"
+    ]
+  },
+  "5": {
+    "count": 3,
+    "likedBy": [
+      "user_cw5vxm3h1",
+      "user_ciki75ag1",
+      "user_eyJ1c2VyQWdlbnQi"
+    ]
+  },
+  "6": {
+    "count": 2,
+    "likedBy": [
+      "user_ciki75ag1",
+      "user_eyJ1c2VyQWdlbnQi"
+    ]
+  }
+}
