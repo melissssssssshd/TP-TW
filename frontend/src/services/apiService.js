@@ -1,98 +1,95 @@
 import axios from 'axios';
 
-// Configuration par défaut
-const config = {
-  useAxios: false, // Basculer à true pour utiliser axios au lieu de fetch
-  baseURL: 'http://localhost:5000/api',
-  defaultHeaders: {
+const API_URL = 'http://localhost:5000/api';
+
+// Créer une instance axios avec une configuration de base
+const api = axios.create({
+  baseURL: API_URL,
+  headers: {
     'Content-Type': 'application/json',
   },
-};
+});
+
+// Intercepteur pour ajouter le token d'authentification
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Gestion des erreurs
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      // Rediriger vers la page de connexion si non authentifié
+      localStorage.removeItem('token');
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  }
+);
 
 /**
- * Fonction myFetch qui peut basculer entre fetch et axios
+ * Fonction utilitaire pour effectuer des requêtes HTTP
  * @param {string} url - L'URL à appeler
- * @param {Object} options - Les options de la requête (method, headers, body, etc.)
- * @returns {Promise<Object>} - La réponse de l'API
+ * @param {Object} options - Options de la requête
+ * @returns {Promise<Object>} - Les données de la réponse
  */
-export const myFetch = async (url, options = {}) => {
-  const { useAxios, baseURL, defaultHeaders } = config;
-  const fullUrl = url.startsWith('http') ? url : `${baseURL}${url.startsWith('/') ? '' : '/'}${url}`;
-  
-  // Options par défaut
-  const defaultOptions = {
-    method: 'GET',
-    headers: { ...defaultHeaders, ...(options.headers || {}) },
-    credentials: 'include', // Important pour les cookies d'authentification
-  };
-
+const request = async (url, options = {}) => {
   try {
-    if (useAxios) {
-      // Utilisation d'axios
-      const axiosOptions = {
-        method: options.method || 'GET',
-        url: fullUrl,
-        headers: defaultOptions.headers,
-        data: options.body ? JSON.parse(options.body) : undefined,
-        withCredentials: true,
-      };
-      
-      const response = await axios(axiosOptions);
-      return {
-        ok: true,
-        status: response.status,
-        statusText: response.statusText,
-        json: async () => response.data,
-        text: async () => JSON.stringify(response.data),
-        headers: response.headers,
-      };
-    } else {
-      // Utilisation de fetch
-      const response = await fetch(fullUrl, {
-        ...defaultOptions,
-        ...options,
-        body: options.body ? JSON.stringify(options.body) : undefined,
-      });
-
-      // Créer une réponse étendue avec les méthodes json() et text()
-      const extendedResponse = {
-        ...response,
-        json: async () => {
-          const data = await response.json();
-          return data;
-        },
-        text: async () => {
-          const text = await response.text();
-          return text;
-        },
-      };
-
-      return extendedResponse;
-    }
+    const response = await api({
+      url,
+      method: options.method || 'GET',
+      data: options.body,
+      headers: options.headers,
+    });
+    return response.data;
   } catch (error) {
-    console.error('API Error:', error);
-    throw error;
+    throw error.response?.data || error.message;
   }
 };
 
 // Méthodes HTTP utilitaires
-export const get = (url, options = {}) => myFetch(url, { ...options, method: 'GET' });
+export const get = (url, options = {}) => 
+  request(url, { ...options, method: 'GET' });
+
 export const post = (url, data, options = {}) => 
-  myFetch(url, { ...options, method: 'POST', body: JSON.stringify(data) });
+  request(url, { ...options, method: 'POST', body: data });
+
 export const put = (url, data, options = {}) => 
-  myFetch(url, { ...options, method: 'PUT', body: JSON.stringify(data) });
-export const del = (url, options = {}) => myFetch(url, { ...options, method: 'DELETE' });
+  request(url, { ...options, method: 'PUT', body: data });
 
-// Configuration
-export const configure = (newConfig) => {
-  Object.assign(config, newConfig);
-};
+export const del = (url, options = {}) => 
+  request(url, { ...options, method: 'DELETE' });
 
-export default {
-  myFetch,
+// Export des méthodes d'API
+const apiService = {
+  // Authentification
+  login: (credentials) => post('/auth/login', credentials),
+  register: (userData) => post('/auth/register', userData),
+  getProfile: () => get('/auth/me'),
+
+  // Bouquets
+  getBouquets: () => get('/bouquets'),
+  getBouquet: (id) => get(`/bouquets/${id}`),
+  createBouquet: (data) => post('/bouquets', data),
+  updateBouquet: (id, data) => put(`/bouquets/${id}`, data),
+  deleteBouquet: (id) => del(`/bouquets/${id}`),
+  likeBouquet: (id) => post(`/bouquets/${id}/like`),
+
+  // Fleurs
+  getFleurs: () => get('/fleurs'),
+  getFleur: (id) => get(`/fleurs/${id}`),
+
+  // Méthodes utilitaires
+  request,
   get,
   post,
   put,
-  delete: del,
-  configure,
+  del,
 };
+
+export default apiService;

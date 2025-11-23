@@ -3,8 +3,8 @@ export const API_CONFIG = {
   // Choisir entre 'fetch' ou 'axios'
   httpClient: 'fetch',
   
-  // URL de base de l'API
-  baseURL: 'http://localhost:3001/api',
+  // URL de base de l'API - Mettre à jour le port à 5000
+  baseURL: 'http://localhost:5000/api',
   
   // Timeout des requêtes (en millisecondes)
   timeout: 10000,

@@ -121,12 +121,16 @@ function App() {
             <div className="history">
               <h3>Historique (dernières minutes)</h3>
               <div className="history-grid">
-                {requestStats.history.slice(-5).map((stat, index) => (
-                  <div key={index} className="history-item">
-                    <span>{new Date(stat.timestamp).toLocaleTimeString()}</span>
-                    <span>{stat.requests} req/min</span>
-                  </div>
-                ))}
+                {!requestStats.history || requestStats.history.length === 0 ? (
+                  <div className="text-muted">Aucune donnée d'historique disponible</div>
+                ) : (
+                  requestStats.history.slice(-5).map((stat, index) => (
+                    <div key={index} className="history-item">
+                      <span>{new Date(stat.timestamp).toLocaleTimeString()}</span>
+                      <span>{stat.requests} req/min</span>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>

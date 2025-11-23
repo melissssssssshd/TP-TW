@@ -1,5 +1,5 @@
 import { io } from 'socket.io-client';
-
+//Communication en temps réel
 class WebSocketService {
   constructor() {
     this.socket = null;
