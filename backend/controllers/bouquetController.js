@@ -3,6 +3,10 @@ const { Op } = require('sequelize');
 
 // Récupérer tous les bouquets
 exports.getAllBouquets = async (req, res, next) => {
+  // Définir les en-têtes de cache pour 1 minute (60 secondes)
+  res.set('Cache-Control', 'public, max-age=60');
+  res.set('Vary', 'Authorization'); // Le contenu peut varier selon l'authentification
+  
   try {
     if (!Bouquet) {
       return res.status(500).json({ error: 'Erreur de configuration du serveur' });
@@ -41,6 +45,10 @@ exports.getAllBouquets = async (req, res, next) => {
 
 // Récupérer les bouquets en vedette
 exports.getFeaturedBouquets = async (req, res, next) => {
+  // Définir les en-têtes de cache pour 5 minutes (300 secondes) car les bouquets en vedette changent moins souvent
+  res.set('Cache-Control', 'public, max-age=300');
+  res.set('Vary', 'Authorization');
+  
   try {
     const bouquets = await Bouquet.findAll({
       where: { est_en_vedette: true },
@@ -65,6 +73,10 @@ exports.getFeaturedBouquets = async (req, res, next) => {
 
 // Récupérer un bouquet par son ID
 exports.getBouquetById = async (req, res, next) => {
+  // Définir les en-têtes de cache pour 5 minutes (300 secondes)
+  res.set('Cache-Control', 'public, max-age=300');
+  res.set('Vary', 'Authorization');
+  
   try {
     const bouquet = await Bouquet.findByPk(req.params.id, {
       include: [
@@ -430,6 +442,9 @@ exports.purchaseBouquet = async (req, res, next) => {
 
 // Rechercher des bouquets par nom ou description
 exports.searchBouquets = async (req, res, next) => {
+  // Pas de cache pour les résultats de recherche car ils peuvent varier fréquemment
+  res.set('Cache-Control', 'no-store');
+  
   try {
     const { q } = req.query;
 

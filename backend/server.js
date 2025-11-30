@@ -160,9 +160,6 @@ const startServer = async () => {
 // Démarrer l'application
 startServer();
 
-// WebSocket désactivé
-// const io = setupWebSocket(server);
-
 // Sample data (can be replaced with DB later)
 const bouquets = [
   {

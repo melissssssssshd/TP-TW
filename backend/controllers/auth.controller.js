@@ -61,6 +61,10 @@ exports.register = async (req, res, next) => {
     });
 
   } catch (error) {
+    console.error('❌ Erreur lors de la connexion:', error.message);
+    if (error.errors) {
+      console.error('Détails des erreurs:', error.errors);
+    }
     next(error);
   }
 };
@@ -72,35 +76,49 @@ exports.register = async (req, res, next) => {
  */
 exports.login = async (req, res, next) => {
   try {
+    console.log('🔍 Tentative de connexion - Données reçues:', JSON.stringify(req.body, null, 2));
     const { login, password } = req.body;
     
     // Validation des champs requis
     if (!login || !password) {
+      console.log('❌ Erreur: Email/mot de passe manquant');
       throw new AppError('Identifiants requis', 400);
     }
 
     // Recherche de l'utilisateur par email ou nom d'utilisateur
+    console.log(`🔎 Recherche de l'utilisateur avec login: ${login}`);
     const user = await User.findOne({
       where: {
         [Op.or]: [
           { email: login },
           { username: login }
         ]
-      }
+      },
+      raw: true
     });
+    
+    console.log('Résultat de la recherche utilisateur:', JSON.stringify(user, null, 2));
 
     if (!user) {
+      console.log('❌ Aucun utilisateur trouvé avec ces identifiants');
       throw new AppError('Identifiants invalides', 401);
     }
 
     // Vérification du mot de passe
-    const isPasswordValid = await user.validPassword(password);
+    console.log('🔑 Vérification du mot de passe...');
+    const userInstance = await User.findByPk(user.id);
+    const isPasswordValid = await userInstance.validPassword(password);
+    
     if (!isPasswordValid) {
+      console.log('❌ Mot de passe incorrect');
       throw new AppError('Identifiants invalides', 401);
     }
+    
+    console.log('✅ Mot de passe valide');
 
     // Mise à jour de la date de dernière connexion
-    await user.update({ last_login: new Date() });
+    console.log('🕒 Mise à jour de la date de dernière connexion');
+    await userInstance.update({ last_login: new Date() });
 
     // Génération du token JWT
     const token = jwt.sign(
@@ -110,7 +128,13 @@ exports.login = async (req, res, next) => {
     );
 
     // Réponse sans le mot de passe
-    const { password: _, ...userWithoutPassword } = user.get({ plain: true });
+    const { password: _, ...userWithoutPassword } = user;
+    
+    console.log('✅ Connexion réussie pour l\'utilisateur:', {
+      id: user.id,
+      email: user.email,
+      role: user.role
+    });
     
     res.json({
       success: true,
@@ -120,6 +144,10 @@ exports.login = async (req, res, next) => {
     });
 
   } catch (error) {
+    console.error('❌ Erreur lors de la connexion:', error.message);
+    if (error.errors) {
+      console.error('Détails des erreurs:', error.errors);
+    }
     next(error);
   }
 };
@@ -143,6 +171,10 @@ exports.getProfile = async (req, res, next) => {
     });
     
   } catch (error) {
+    console.error('❌ Erreur lors de la connexion:', error.message);
+    if (error.errors) {
+      console.error('Détails des erreurs:', error.errors);
+    }
     next(error);
   }
 };
@@ -209,6 +241,10 @@ exports.updateProfile = async (req, res, next) => {
     res.json(response);
     
   } catch (error) {
+    console.error('❌ Erreur lors de la connexion:', error.message);
+    if (error.errors) {
+      console.error('Détails des erreurs:', error.errors);
+    }
     next(error);
   }
 };
