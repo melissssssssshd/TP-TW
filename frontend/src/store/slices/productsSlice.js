@@ -25,7 +25,8 @@ export const fetchProducts = createAsyncThunk(
   'products/fetchAll',
   async (_, { rejectWithValue }) => {
     try {
-      const bouquets = await bouquetService.getAllBouquets();
+      const response = await bouquetService.getAllBouquets();
+      const bouquets = response.bouquets || [];
       const favorites = loadFavoritesFromStorage();
       
       return bouquets.map(bouquet => ({

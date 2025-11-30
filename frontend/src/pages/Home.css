@@ -1,0 +1,710 @@
+/* Variables de couleurs */
+:root {
+  --primary-color: #e88bb1;
+  --primary-light: #f7d8e5;
+  --primary-dark: #d46b97;
+  --text-color: #4a2a3d;
+  --text-light: #6d3b58;
+  --white: #ffffff;
+  --light-bg: #ffffff; /* Changé de #fff9fb à blanc pur */
+  --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  --transition: all 0.3s ease;
+}
+
+/* Réinitialisation des styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  color: var(--text-color);
+  line-height: 1.6;
+  background-color: var(--light-bg);
+}
+
+/* Style du menu de navigation */
+.navbar-custom {
+    background: var(--primary-color) !important;
+    padding: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    font-weight: 400;
+    transition: var(--transition);
+    border: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Correction du padding pour éviter le décalage */
+body {
+    padding-top: 56px; /* Hauteur de la navbar */
+}
+
+.navbar-custom.scrolled {
+    padding: 0.5rem 0;
+    background: var(--white) !important;
+    box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-custom.scrolled .nav-link,
+.navbar-custom.scrolled .navbar-brand {
+    color: var(--text-color) !important;
+}
+
+.navbar-custom.scrolled .nav-link:hover,
+.navbar-custom.scrolled .nav-link.active {
+    color: var(--primary-color) !important;
+}
+
+.navbar-custom .container {
+    max-width: 100%;
+    padding: 0 1.5rem;
+    display: flex;
+    flex-wrap: inherit;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.navbar-custom .navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: #6d3b58 !important; /* Couleur de texte plus foncée pour le contraste */
+    margin-right: 2rem;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+    transition: color 0.3s ease;
+}
+
+.navbar-custom .navbar-brand:hover {
+    color: #4a2a3d !important;
+}
+
+.navbar-custom .nav-link {
+    color: var(--white) !important;
+    font-weight: 400;
+    transition: all 0.2s ease;
+    padding: 0.4rem 0.8rem !important;
+    margin: 0 0.2rem;
+    border-radius: 3px;
+    font-size: 0.95rem;
+    opacity: 0.9;
+}
+
+.navbar-custom .nav-link:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.15);
+    transform: none;
+    color: var(--white) !important;
+}
+
+/* Style du menu mobile */
+.navbar-custom .navbar-toggler {
+    border: none;
+    padding: 0.3rem 0.5rem;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.navbar-custom .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.9%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+    width: 1.5em;
+    height: 1.5em;
+    opacity: 0.9;
+    transition: opacity 0.2s ease;
+}
+
+.navbar-custom .navbar-toggler:hover .navbar-toggler-icon {
+    opacity: 1;
+}
+
+/* Menu déroulant mobile */
+.navbar-custom .navbar-collapse {
+    background: var(--primary-color);
+    padding: 0.5rem 0;
+    margin-top: 0.5rem;
+    border-radius: 0 0 4px 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.navbar-custom .navbar-nav {
+    padding: 0.5rem 0;
+}
+
+.navbar-custom .nav-item {
+    margin: 0.2rem 0;
+}
+
+.navbar-custom .dropdown-menu {
+    background: var(--primary-color);
+    border: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    margin-top: 0;
+    border-radius: 0 0 4px 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.5rem 0;
+}
+
+.navbar-custom .dropdown-item {
+    color: var(--white);
+    padding: 0.5rem 1.5rem;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.navbar-custom .dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--white);
+}
+
+/* Style pour les éléments actifs du menu */
+.navbar-custom .nav-item.active .nav-link {
+    color: #6d3b58 !important;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.navbar-custom .nav-item.active .nav-link::before {
+    content: '';
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 2px;
+    background: #e88bb1;
+    border-radius: 2px;
+}
+
+/* Style du panier */
+.navbar-cart {
+    position: relative;
+    margin-left: 1rem;
+}
+
+.cart-badge {
+    position: absolute;
+    top: -5px;
+    right: -10px;
+    background: #FFD700;
+    color: #333;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+/* Nouveau style pour le carrousel personnalisé */
+.home-page {
+    padding: 0 !important;
+    margin: -56px 0 0 0 !important; /* Compensation pour la navbar fixe */
+    max-width: 100% !important;
+    width: 100% !important;
+    overflow-x: hidden;
+}
+
+.custom-carousel {
+    position: relative;
+    width: 100vw;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: calc(100vh - 56px);
+    min-height: 600px;
+    overflow: hidden;
+    left: 0;
+    right: 0;
+    max-width: 100% !important;
+}
+
+.carousel-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.carousel-slide.active {
+    opacity: 1;
+    z-index: 1;
+}
+
+.carousel-content {
+    text-align: center;
+    color: white;
+    max-width: 800px;
+    padding: 2rem;
+    background-color: rgba(0, 0, 0, 0.4);
+    border-radius: 10px;
+    backdrop-filter: blur(5px);
+}
+
+.carousel-title {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.carousel-description {
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.carousel-button {
+    display: inline-block;
+    padding: 0.8rem 2rem;
+    background-color: var(--primary-color);
+    color: white;
+    text-decoration: none;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.carousel-button:hover {
+    background-color: transparent;
+    border-color: white;
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.carousel-control {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    font-size: 2rem;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.carousel-control:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.carousel-control.prev {
+    left: 20px;
+}
+
+.carousel-control.next {
+    right: 20px;
+}
+
+.carousel-indicators {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    z-index: 10;
+}
+
+.indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.5);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.indicator.active {
+    background-color: white;
+    transform: scale(1.2);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .carousel-title {
+        font-size: 2rem;
+    }
+    
+    .carousel-description {
+        font-size: 1.2rem;
+    }
+    
+    .carousel-content {
+        padding: 1rem;
+        margin: 0 1rem;
+    }
+    
+    .carousel-control {
+        width: 40px;
+        height: 40px;
+        font-size: 1.5rem;
+    }
+}
+
+/* Contenu du carrousel */
+.carousel-caption {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+    text-align: left;
+    padding: 3rem;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin: 2rem;
+    transform: translateY(30px);
+    opacity: 0;
+    transition: all 0.6s ease-out 0.3s;
+}
+
+.carousel-item.active .carousel-caption {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.carousel-caption h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    color: var(--text-color);
+    margin-bottom: 1.5rem;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    line-height: 1.2;
+}
+
+.carousel-caption p {
+    font-size: 1.2rem;
+    color: var(--text-light);
+    margin-bottom: 2rem;
+}
+
+.carousel-caption h1 {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.carousel-caption p {
+    font-size: 1.25rem;
+    margin-bottom: 2rem;
+    color: var(--text-light);
+    line-height: 1.7;
+}
+
+/* Boutons du carrousel */
+.carousel-caption .btn {
+    padding: 0.8rem 2rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: var(--transition);
+    border: none;
+    box-shadow: 0 4px 15px rgba(232, 139, 177, 0.4);
+}
+
+.carousel-caption .btn-primary {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.carousel-caption .btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(232, 139, 177, 0.6);
+}
+
+/* Indicateurs du carrousel */
+.carousel-indicators {
+    bottom: 30px;
+    margin: 0;
+    justify-content: flex-start;
+    padding-left: 3rem;
+}
+
+.carousel-indicators [data-bs-target] {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.5);
+    border: 2px solid transparent;
+    margin: 0 6px;
+    transition: var(--transition);
+}
+
+.carousel-indicators .active {
+    background-color: var(--white);
+    transform: scale(1.2);
+    border-color: var(--primary-color);
+}
+
+/* Contrôles du carrousel */
+.carousel-control-prev,
+.carousel-control-next {
+    width: 5%;
+    opacity: 0;
+    transition: var(--transition);
+}
+
+.carousel:hover .carousel-control-prev,
+.carousel:hover .carousel-control-next {
+    opacity: 1;
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    width: 40px;
+    height: 40px;
+    background-color: var(--white);
+    border-radius: 50%;
+    background-size: 50%;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    transition: var(--transition);
+}
+
+.carousel-control-prev-icon:hover,
+.carousel-control-next-icon:hover {
+    background-color: var(--primary-color);
+    transform: scale(1.1);
+}
+
+/* Boutons du carrousel */
+.carousel-control-prev,
+.carousel-control-next {
+    width: 5%;
+    z-index: 10;
+    opacity: 0.8;
+    transition: opacity 0.3s;
+}
+
+.carousel-control-prev:hover,
+.carousel-control-next:hover {
+    opacity: 1;
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background-size: 100% 100%;
+}
+
+/* Indicateurs du carrousel */
+.carousel-indicators {
+    z-index: 5;
+    margin-bottom: 2rem;
+}
+
+.carousel-indicators [data-bs-target] {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin: 0 5px;
+    background-color: rgba(255, 255, 255, 0.5);
+    border: none;
+}
+
+.carousel-indicators .active {
+    background-color: #E91E63;
+}
+
+/* Positionnement du contenu du carrousel */
+.carousel-slide .container {
+    position: relative;
+    z-index: 2;
+    color: white;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+    padding: 2rem;
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+/* Ajustement des boutons du carrousel */
+.carousel-control-prev,
+.carousel-control-next {
+    width: 5%;
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+    z-index: 10;
+}
+
+.carousel-control-prev {
+    justify-content: flex-start;
+    padding-left: 20px;
+}
+
+.carousel-control-next {
+    justify-content: flex-end;
+    padding-right: 20px;
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background-size: 100% 100%;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 10px;
+}
+
+.carousel-control-prev:hover .carousel-control-prev-icon,
+.carousel-control-next:hover .carousel-control-next-icon {
+    background-color: rgba(255, 255, 255, 0.4);
+}
+
+.carousel-control-prev:hover,
+.carousel-control-next:hover {
+    opacity: 1;
+}
+
+/* Ajustement pour les indicateurs */
+.carousel-indicators {
+    bottom: 20px;
+    z-index: 10;
+    margin: 0;
+    padding: 0 20px;
+    justify-content: flex-start;
+}
+
+.carousel-indicators [data-bs-target] {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin: 0 5px;
+    background-color: rgba(255, 255, 255, 0.5);
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.carousel-indicators .active {
+    background-color: #fff;
+    transform: scale(1.2);
+}
+
+/* Style des boutons */
+.btn-pink {
+    background-color: #ff69b4;
+    border-color: #ff69b4;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.btn-pink:hover {
+    background-color: #ff1493;
+    border-color: #ff1493;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(255, 20, 147, 0.3);
+}
+
+/* Style des cartes de fonctionnalités */
+.feature-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Style des icônes */
+.feature-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: #ff69b4;
+}
+
+/* Section À propos */
+.about-section {
+    background-color: #fff5f8;
+    padding: 5rem 0;
+}
+
+/* Style des titres */
+.section-title {
+    color: #333;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    position: relative;
+    display: inline-block;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -10px;
+    width: 50px;
+    height: 3px;
+    background-color: #ff69b4;
+}
+
+/* Style du pied de page */
+.footer {
+    background-color: #333;
+    color: white;
+    padding: 3rem 0;
+}
+
+/* Style des liens du pied de page */
+.footer a {
+    color: #ffb6c1;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.footer a:hover {
+    color: #ff69b4;
+    text-decoration: none;
+}
+
+/* Style des icônes de réseaux sociaux */
+.social-icons a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+    margin-right: 10px;
+    transition: all 0.3s ease;
+}
+
+.social-icons a:hover {
+    background-color: #ff69b4;
+    transform: translateY(-3px);
+}

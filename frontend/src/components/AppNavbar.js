@@ -1,67 +1,86 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { useAppSelector } from '../store/hooks';
+import React, { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAppSelector, useAppDispatch } from '../store/hooks';
 import { selectCartItemCount } from '../store/slices/cartSlice';
+import { logout } from '../store/slices/authSlice';
+import { FaShoppingCart, FaUser, FaBars } from 'react-icons/fa';
+import './Navbar.css';
 
-// Composant pour gérer les liens de navigation avec état actif
-const NavLink = ({ to, children }) => {
+// Lien de navigation personnalisé
+const NavLink = ({ to, children, className = '' }) => {
   const location = useLocation();
-  const isActive = location.pathname === to;
+  const isActive = location.pathname === to || 
+                  (to !== '/' && location.pathname.startsWith(to));
   
   return (
-    <li className={`nav-item ${isActive ? 'active' : ''}`}>
-      <Link 
-        className={`nav-link ${isActive ? 'active fw-bold' : ''}`} 
-        to={to}
-      >
-        {children}
-        {isActive && <span className="visually-hidden">(actuel)</span>}
-      </Link>
-    </li>
+    <Link 
+      to={to}
+      className={`nav-link ${isActive ? 'active' : ''} ${className}`}
+    >
+      {children}
+    </Link>
   );
 };
 
 const AppNavbar = () => {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const cartItemCount = useAppSelector(selectCartItemCount);
+  const isAuthenticated = useAppSelector(state => state.auth.isAuthenticated);
+  const user = useAppSelector(state => state.auth.user);
+  const [showMenu, setShowMenu] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate('/');
+    setShowMenu(false);
+  };
+
+  const toggleMenu = () => setShowMenu(!showMenu);
+  const closeMenu = () => setShowMenu(false);
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
-      <div className="container">
-        <Link className="navbar-brand" to="/">
-          Boutique de Fleurs
-        </Link>
-        <button
-          className="navbar-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarNav"
-          aria-controls="navbarNav"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
-        >
-          <span className="navbar-toggler-icon"></span>
-        </button>
-        <div className="collapse navbar-collapse justify-content-end" id="navbarNav">
-          <ul className="navbar-nav">
-            <NavLink to="/">Accueil</NavLink>
-            <NavLink to="/bouquets">Bouquets</NavLink>
-            <NavLink to="/fleurs">Fleurs</NavLink>
-            <NavLink to="/mon-compte">Mon Compte</NavLink>
-          </ul>
-          <div className="ms-3">
-            <Link to="/panier" className="btn btn-outline-light position-relative">
-              <i className="bi bi-cart"></i> Panier
-              {cartItemCount > 0 && (
-                <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                  {cartItemCount}
-                  <span className="visually-hidden">articles dans le panier</span>
-                </span>
+    <header className="navbar-minimalist">
+      <Link to="/" className="nav-logo">
+        Fleuriste
+      </Link>
+
+      <button className="menu-toggle" onClick={toggleMenu}>
+        <FaBars />
+      </button>
+
+      <nav className={`nav-links ${showMenu ? 'active' : ''}`}>
+        <NavLink to="/" onClick={closeMenu}>Accueil</NavLink>
+        <NavLink to="/bouquets" onClick={closeMenu}>Bouquets</NavLink>
+        <NavLink to="/fleurs" onClick={closeMenu}>Fleurs</NavLink>
+        
+        <div className="user-menu">
+          <Link to="/panier" className="cart-icon" onClick={closeMenu}>
+            <FaShoppingCart />
+            {cartItemCount > 0 && <span className="cart-badge">{cartItemCount}</span>}
+          </Link>
+
+          {isAuthenticated ? (
+            <div className="user-menu" onMouseEnter={() => setShowDropdown(true)} onMouseLeave={() => setShowDropdown(false)}>
+              <div className="user-avatar">
+                {user?.firstName?.[0] || <FaUser />}
+              </div>
+              {showDropdown && (
+                <div className="dropdown-menu">
+                  <Link to="/mon-compte" onClick={closeMenu}>Mon Compte</Link>
+                  <button onClick={handleLogout} className="logout-btn">Déconnexion</button>
+                </div>
               )}
-            </Link>
-          </div>
+            </div>
+          ) : (
+            <NavLink to="/connexion" className="login-btn" onClick={closeMenu}>
+              Connexion
+            </NavLink>
+          )}
         </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 };
 

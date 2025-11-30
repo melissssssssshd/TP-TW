@@ -8,27 +8,60 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true,
+  timeout: 10000 // Timeout de 10 secondes
 });
 
 // Intercepteur pour ajouter le token d'authentification
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-// Gestion des erreurs
-api.interceptors.response.use(
-  (response) => response,
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    console.log(`[API Request] ${config.method?.toUpperCase()} ${config.url}`, config.data || '');
+    return config;
+  },
   (error) => {
+    console.error('[API Request Error]', error);
+    return Promise.reject(error);
+  }
+);
+
+// Gestion des réponses et des erreurs
+api.interceptors.response.use(
+  (response) => {
+    console.log(`[API Response] ${response.status} ${response.config.url}`, response.data);
+    return response;
+  },
+  (error) => {
+    const errorMessage = error.response?.data?.error || error.message;
+    const errorDetails = error.response?.data?.details;
+    
+    console.error('[API Error]', {
+      status: error.response?.status,
+      message: errorMessage,
+      url: error.config?.url,
+      details: errorDetails
+    });
+
+    // Gestion spécifique des erreurs
     if (error.response?.status === 401) {
       // Rediriger vers la page de connexion si non authentifié
       localStorage.removeItem('token');
-      window.location.href = '/login';
+      // Éviter les boucles de redirection
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
     }
-    return Promise.reject(error);
+
+    // Renvoyer une erreur plus descriptive
+    return Promise.reject({
+      message: errorMessage,
+      status: error.response?.status,
+      details: errorDetails,
+      originalError: process.env.NODE_ENV === 'development' ? error : undefined
+    });
   }
 );
 
@@ -44,11 +77,17 @@ const request = async (url, options = {}) => {
       url,
       method: options.method || 'GET',
       data: options.body,
-      headers: options.headers,
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+      },
+      params: options.params,
+      responseType: options.responseType || 'json'
     });
     return response.data;
   } catch (error) {
-    throw error.response?.data || error.message;
+    // L'erreur est déjà traitée par l'intercepteur
+    throw error;
   }
 };
 

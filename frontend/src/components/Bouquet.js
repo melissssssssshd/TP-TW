@@ -45,7 +45,7 @@ export default function Bouquet({ bouquet, ajouterAuPanier, toggleLikeBouquet })
         webSocketService.socket.emit('unsubscribeFromBouquet', id);
       }
     };
-  }, [id, dispatch]);
+  }, [id, dispatch, likes]);
 
   console.log('Rendering Bouquet:', { id, nom, liked, likes });
 

@@ -1,144 +1,94 @@
 
-import React from 'react';
-/*import { Link } from 'react-router-dom';
-
-
-export default function Home() {
-return (
-<div className="text-center py-5">
-<h1 className="display-5 fw-bold">Bienvenue sur BouquetApp</h1>
-<p className="lead text-muted mb-4">Des bouquets locaux, faits avec amour. Parcourez notre sélection.</p>
-<Link to="/bouquets" className="btn btn-lg btn-primary me-2">Voir les bouquets</Link>
-<Link to="/fleurs" className="btn btn-lg btn-outline-secondary">Nos fleurs</Link>
-
-
-<div className="mt-5">
-<div className="row g-3 justify-content-center">
-<div className="col-md-6">
-<div className="card border-0 shadow-sm">
-<div className="card-body">
-<h5>Livraison rapide</h5>
-<p className="mb-0 text-muted">Nous livrons dans toutes les grandes villes.</p>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-);
-}*/
-
-
+import React, { useState, useEffect } from 'react';
 import { Link } from "react-router-dom";
+import './Home.css'; // Import du style personnalisé
+
+// Données des slides du carrousel
+const slides = [
+  {
+    id: 1,
+    image: "/images/beautiful-jasmine-and-tulip-flower-bouquet-bright-.jpg",
+    title: "Bienvenue chez Melyshop",
+    description: "Découvrez notre collection de bouquets artisanaux et de fleurs fraîches",
+    buttonText: "Découvrir nos bouquets",
+    link: "/bouquets"
+  },
+  {
+    id: 2,
+    image: "/images/bouquet-roses-peonies.jpg",
+    title: "Bouquets Romantiques",
+    description: "Des roses et des pivoines pour exprimer vos sentiments les plus profonds",
+    buttonText: "Voir la collection",
+    link: "/bouquets"
+  },
+  {
+    id: 3,
+    image: "/images/mediterranean-jasmine-flower-bouquet-elegant.jpg",
+    title: "Fleurs Méditerranéennes",
+    description: "Jasmin et fleurs exotiques pour une touche d'élégance",
+    buttonText: "Explorer nos fleurs",
+    link: "/fleurs"
+  }
+];
 
 export default function Home() {
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  // Fonction pour passer à la diapositive suivante
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
+  };
+
+  // Fonction pour passer à la diapositive précédente
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
+  };
+
+  // Changement automatique des slides
+  useEffect(() => {
+    const timer = setInterval(() => {
+      nextSlide();
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
-    <div>
-      {/* Carousel Hero Section */}
-      <div id="heroCarousel" className="carousel slide carousel-fade" data-bs-ride="carousel">
+    <div className="home-page">
+      {/* Nouveau Carousel Hero Section */}
+      <div className="custom-carousel">
+        {slides.map((slide, index) => (
+          <div 
+            key={slide.id}
+            className={`carousel-slide ${index === currentSlide ? 'active' : ''}`}
+            style={{ backgroundImage: `url(${slide.image})` }}
+          >
+            <div className="carousel-content">
+              <h1 className="carousel-title">{slide.title}</h1>
+              <p className="carousel-description">{slide.description}</p>
+              <Link to={slide.link} className="carousel-button">
+                {slide.buttonText}
+              </Link>
+            </div>
+          </div>
+        ))}
+        
+        <button className="carousel-control prev" onClick={prevSlide}>
+          <span className="carousel-control-icon">&#10094;</span>
+        </button>
+        <button className="carousel-control next" onClick={nextSlide}>
+          <span className="carousel-control-icon">&#10095;</span>
+        </button>
+        
         <div className="carousel-indicators">
-          <button
-            type="button"
-            data-bs-target="#heroCarousel"
-            data-bs-slide-to="0"
-            className="active"
-            aria-current="true"
-            aria-label="Slide 1"
-          ></button>
-          <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
-          <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+          {slides.map((_, index) => (
+            <button
+              key={index}
+              className={`indicator ${index === currentSlide ? 'active' : ''}`}
+              onClick={() => setCurrentSlide(index)}
+              aria-label={`Aller au slide ${index + 1}`}
+            />
+          ))}
         </div>
-        <div className="carousel-inner">
-          <div className="carousel-item active">
-            <div
-              className="carousel-slide"
-              style={{
-                backgroundImage:
-                  " url(/images/lilyyy.jpg)",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                height: "600px",
-              }}
-            >
-              <div className="container h-100">
-                <div className="row h-100 align-items-center">
-                  <div className="col-lg-8 text-white">
-                    <h1 className="display-3 fw-bold mb-4">Bienvenue chez Melyshop</h1>
-                    <p className="lead mb-4 fs-4">
-                      Découvrez notre collection de bouquets artisanaux et de fleurs fraîches
-                    </p>
-                    <Link to="/bouquets" className="btn btn-light btn-lg px-5 py-3">
-                    
-                      <i className="bi bi-flower2 me-2"></i>
-                      Découvrir nos bouquets
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="carousel-item">
-            <div
-              className="carousel-slide"
-              style={{
-                backgroundImage:
-                  " url(/images/bouquet-red-roses.jpg)",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                height: "600px",
-              }}
-            >
-              <div className="container h-100">
-                <div className="row h-100 align-items-center">
-                  <div className="col-lg-8 text-white">
-                    <h1 className="display-3 fw-bold mb-4">Bouquets Romantiques</h1>
-                    <p className="lead mb-4 fs-4">
-                      Des roses et des lys pour exprimer vos sentiments les plus profonds
-                    </p>
-                    <Link to="/bouquets" className="btn btn-light btn-lg px-5 py-3">
-                      <i className="bi bi-heart me-2"></i>
-                      Voir la collection
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="carousel-item">
-            <div
-              className="carousel-slide"
-              style={{
-                backgroundImage:
-                  " url(/images/peony-flower-pink-romantic.jpg)",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                height: "600px",
-               
-              }}
-            >
-              <div className="container h-100">
-                <div className="row h-100 align-items-center">
-                  <div className="col-lg-8 text-white">
-                    <h1 className="display-3 fw-bold mb-4">Fleurs Méditerranéennes</h1>
-                    <p className="lead mb-4 fs-4">Jasmin et fleurs exotiques pour une touche d'élégance</p>
-                    <Link to="/fleurs" className="btn btn-light btn-lg px-5 py-3">
-                      <i className="bi bi-flower1 me-2"></i>
-                      Explorer nos fleurs
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <button className="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
-          <span className="carousel-control-prev-icon" aria-hidden="true"></span>
-          <span className="visually-hidden">Précédent</span>
-        </button>
-        <button className="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
-          <span className="carousel-control-next-icon" aria-hidden="true"></span>
-          <span className="visually-hidden">Suivant</span>
-        </button>
       </div>
 
       {/* Features Section */}
@@ -149,10 +99,10 @@ export default function Home() {
         </div>
         <div className="row g-4">
           <div className="col-md-4">
-            <div className="card border-0 shadow-sm h-100 text-center p-4" style={{ transition: 'transform 0.3s ease' }}>
+            <div className="card feature-card h-100 text-center p-4">
               <div className="card-body">
                 <div className="mb-3">
-                  <i className="bi bi-truck fs-1" style={{ color: '#e88bb1' }}></i>
+                  <i className="bi bi-truck feature-icon"></i>
                 </div>
                 <h5 className="fw-bold">Livraison Rapide</h5>
                 <p className="text-muted mb-0">Livraison dans toutes les grandes villes en 24h</p>
@@ -160,10 +110,10 @@ export default function Home() {
             </div>
           </div>
           <div className="col-md-4">
-            <div className="card border-0 shadow-sm h-100 text-center p-4" style={{ transition: 'transform 0.3s ease' }}>
+            <div className="card feature-card h-100 text-center p-4">
               <div className="card-body">
                 <div className="mb-3">
-                  <i className="bi bi-flower1 fs-1" style={{ color: '#c96c90' }}></i>
+                  <i className="bi bi-flower1 feature-icon"></i>
                 </div>
                 <h5 className="fw-bold">Fleurs Fraîches</h5>
                 <p className="text-muted mb-0">Sélection quotidienne de fleurs de qualité premium</p>
@@ -171,10 +121,10 @@ export default function Home() {
             </div>
           </div>
           <div className="col-md-4">
-            <div className="card border-0 shadow-sm h-100 text-center p-4" style={{ transition: 'transform 0.3s ease' }}>
+            <div className="card feature-card h-100 text-center p-4">
               <div className="card-body">
                 <div className="mb-3">
-                  <i className="bi bi-heart fs-1" style={{ color: '#e88bb1' }}></i>
+                  <i className="bi bi-heart feature-icon"></i>
                 </div>
                 <h5 className="fw-bold">Fait avec Amour</h5>
                 <p className="text-muted mb-0">Chaque bouquet est créé avec passion et soin</p>

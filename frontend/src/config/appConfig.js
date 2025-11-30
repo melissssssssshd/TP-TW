@@ -1,5 +1,5 @@
 // Configuration de l'application
-export const appConfig = {
+const appConfig = {
   // URL de base de l'API
   apiBaseUrl: 'http://localhost:5000/api',
   
@@ -32,7 +32,7 @@ export const appConfig = {
 };
 
 // Configuration des langues disponibles
-export const languages = {
+const languages = {
   fr: {
     code: 'fr',
     name: 'Français',
@@ -47,7 +47,7 @@ export const languages = {
 };
 
 // Configuration des thèmes
-export const themes = {
+const themes = {
   light: {
     name: 'Clair',
     className: 'theme-light',
@@ -58,8 +58,5 @@ export const themes = {
   },
 };
 
-export default {
-  ...appConfig,
-  languages,
-  themes,
-};
+// Export de tous les éléments
+export { appConfig, languages, themes };

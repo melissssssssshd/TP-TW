@@ -11,10 +11,19 @@ class RequestTracker {
   }
 
   getStats() {
-    return {
+    const stats = {
       requests: this.requests,
       timestamp: new Date().toISOString()
     };
+    
+    // Mise à jour de l'historique sans log
+    this.historicalData.push({...stats});
+    if (this.historicalData.length > 60) {
+      this.historicalData.shift();
+    }
+    
+    this.requests = 0;
+    return stats;
   }
 
   getHistoricalData() {
@@ -23,13 +32,8 @@ class RequestTracker {
 
   reset() {
     const stats = this.getStats();
-    this.historicalData.push(stats);
     // Garder uniquement les 60 dernières minutes d'historique
-    if (this.historicalData.length > 60) {
-      this.historicalData.shift();
-    }
-    console.log('Statistiques des requêtes:', stats);
-    this.requests = 0;
+    // console.log('Statistiques des requêtes:', stats);
     return stats;
   }
 

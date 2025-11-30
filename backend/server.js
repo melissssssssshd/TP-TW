@@ -1,35 +1,167 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const http = require('http');
-const { setupWebSocket, getActiveTabsCount } = require('./websocket');
-const requestTracker = require('./requestTracker');
+const helmet = require('helmet');
+const morgan = require('morgan');
+const path = require('path');
+const { sequelize } = require('./models');
+const { errorHandler } = require('./middleware/errorHandler');
 
+// Initialisation de l'application Express
 const app = express();
-const server = http.createServer(app);
 
-// Configurer CORS pour les requêtes HTTP
+// Configuration CORS
 const corsOptions = {
-  origin: ['http://localhost:3000', 'http://localhost:3001'],
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  origin: [
+    'http://localhost:3000',
+    'http://localhost:3001',
+    // Ajoutez d'autres origines autorisées ici
+  ],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'X-Requested-With',
+    'Accept',
+    'X-Session-ID'
+  ],
   credentials: true,
-  exposedHeaders: ['Content-Length', 'X-Foo', 'X-Bar']
+  exposedHeaders: ['Content-Length', 'X-Total-Count']
 };
+
+// Middlewares de base
+app.use(helmet());
 app.use(cors(corsOptions));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Gérer les requêtes OPTIONS pour CORS
-app.options('*', cors(corsOptions));
+// Configuration des logs en développement
+if (process.env.NODE_ENV === 'development') {
+  app.use(morgan('dev'));
+}
 
-// Middleware pour suivre les requêtes
-app.use((req, res, next) => {
-  requestTracker.increment();
-  next();
+// Servir les fichiers statiques du frontend en production
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(path.join(__dirname, '../frontend/build')));
+}
+
+// Routes de l'API
+app.use('/api/auth', require('./routes/auth.routes'));
+app.use('/api/bouquets', require('./routes/bouquets'));
+app.use('/api/fleurs', require('./routes/fleurs'));
+// Ajoutez d'autres routes ici
+// app.use('/api/users', require('./routes/user.routes'));
+
+// Route racine
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Bienvenue sur l\'API de la boutique de fleurs',
+    version: '1.0.0',
+    documentation: '/api-docs',
+    endpoints: {
+      auth: {
+        login: 'POST /api/auth/login',
+        register: 'POST /api/auth/register',
+        profile: 'GET /api/auth/me',
+        updateProfile: 'PUT /api/auth/profile'
+      },
+      bouquets: {
+        getAll: 'GET /api/bouquets',
+        getFeatured: 'GET /api/bouquets/featured',
+        getById: 'GET /api/bouquets/:id',
+        search: 'GET /api/bouquets/search',
+        like: 'POST /api/bouquets/:id/like',
+        unlike: 'DELETE /api/bouquets/:id/like',
+        purchase: 'POST /api/bouquets/:id/purchase'
+      }
+    }
+  });
 });
 
-app.use(express.json());
+// Route de base API
+app.get('/api', (req, res) => {
+  res.redirect('/');
+});
 
-// Initialiser WebSocket
-const io = setupWebSocket(server);
+// Gestion des routes non trouvées
+app.use((req, res, next) => {
+  res.status(404).json({
+    success: false,
+    message: 'Route non trouvée',
+    path: req.originalUrl
+  });
+});
+
+// Gestionnaire d'erreurs global
+app.use(errorHandler);
+
+// Configuration du port
+const PORT = process.env.PORT || 5000;
+
+// Fonction pour démarrer le serveur
+const startServer = async () => {
+  try {
+    // Tester la connexion à la base de données
+    await sequelize.authenticate();
+    console.log('✅ Connexion à la base de données établie avec succès.');
+
+    // Synchroniser les modèles avec la base de données
+    const syncOptions = {};
+    
+    if (process.env.NODE_ENV === 'development') {
+      // En développement, on utilise alter: true mais avec des précautions
+      syncOptions.alter = { drop: false }; // Ne pas supprimer les colonnes existantes
+      console.log('🔧 Mode développement : synchronisation des modèles avec alter...');
+    } else {
+      // En production, on utilise sync() sans options pour éviter les modifications de schéma
+      console.log('🚀 Mode production : synchronisation des modèles...');
+    }
+    
+    // Désactiver temporairement les contraintes de clé étrangère
+    await sequelize.query('PRAGMA foreign_keys = OFF');
+    
+    // Synchroniser les modèles
+    await sequelize.sync(syncOptions);
+    
+    // Réactiver les contraintes de clé étrangère
+    await sequelize.query('PRAGMA foreign_keys = ON');
+    
+    console.log('✅ Modèles synchronisés avec la base de données.');
+
+    // Démarrer le serveur
+    const server = app.listen(PORT, () => {
+      console.log(`🚀 Serveur démarré sur le port ${PORT}`);
+      console.log(`🔌 Mode: ${process.env.NODE_ENV || 'development'}`);
+      console.log(`📊 Base de données: ${process.env.DB_STORAGE || 'memory'}`);
+    });
+
+    // Gestion de la fermeture propre du serveur
+    const gracefulShutdown = () => {
+      console.log('\n🛑 Arrêt du serveur en cours...');
+      server.close(async () => {
+        console.log('✅ Serveur arrêté avec succès.');
+        await sequelize.close();
+        console.log('✅ Connexion à la base de données fermée.');
+        process.exit(0);
+      });
+    };
+
+    // Gestion des signaux d'arrêt
+    process.on('SIGTERM', gracefulShutdown);
+    process.on('SIGINT', gracefulShutdown);
+
+  } catch (error) {
+    console.error('❌ Erreur lors du démarrage du serveur:', error);
+    process.exit(1);
+  }
+};
+
+// Démarrer l'application
+startServer();
+
+// WebSocket désactivé
+// const io = setupWebSocket(server);
 
 // Sample data (can be replaced with DB later)
 const bouquets = [
@@ -104,22 +236,21 @@ const fleurs = [
   { id: 8, nom: "Gerbera", descr: "Couleurs vives et gaieté", image: "/images/gerbera-daisy-colorful-bright.jpg", prix: 90.0 },
 ];
 
-// Route pour obtenir les statistiques des requêtes
-app.get('/api/stats', (req, res) => {
-  res.json({
-    current: requestTracker.getStats(),
-    history: requestTracker.getHistoricalData(),
-    activeTabs: getActiveTabsCount()
-  });
-});
+// Routes de statistiques désactivées pour réduire les logs
+// app.get('/api/stats', (req, res) => {
+//   res.json({
+//     current: { requests: 0, timestamp: new Date().toISOString() },
+//     history: [],
+//     activeTabs: 0
+//   });
+// });
 
-// Route pour obtenir le nombre d'onglets actifs
-app.get('/api/active-tabs', (req, res) => {
-  res.json({
-    activeTabs: getActiveTabsCount(),
-    timestamp: new Date().toISOString()
-  });
-});
+// app.get('/api/active-tabs', (req, res) => {
+//   res.json({
+//     activeTabs: 0,
+//     timestamp: new Date().toISOString()
+//   });
+// });
 
 app.get('/api/bouquets', (req, res) => {
   // Return bouquets with backend-liked status
@@ -158,8 +289,4 @@ app.get('/', (req, res) => {
   res.send('Bouquets API is running. Try GET /api/bouquets');
 });
 
-const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-  console.log(`WebSocket server running on port ${PORT}`);
-});
+// Le serveur est maintenant démarré après la synchronisation des modèles

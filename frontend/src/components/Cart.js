@@ -5,7 +5,6 @@ import {
   selectCartTotal, 
   selectCartItemCount,
   removeFromCart, 
-  updateQuantity,
   addToCart,
   clearCart
 } from '../store/slices/cartSlice';

@@ -88,13 +88,8 @@ class PollingService {
     if (!this.isActive) return;
 
     try {
-      const response = await get(this.endpoint);
-
-      if (!response.ok) {
-        throw new Error(`Erreur HTTP: ${response.status}`);
-      }
-
-      const data = await response.json();
+      // Utilise la fonction get exportée
+      const data = await get(this.endpoint);
 
       if (this.callback && typeof this.callback === 'function') {
         this.callback(data);
@@ -104,15 +99,22 @@ class PollingService {
       console.error('⚠️ Erreur lors du polling:', error);
 
       if (this.callback && typeof this.callback === 'function') {
-        this.callback({ error: error.message });
+        this.callback({ 
+          error: error.response?.data?.message || error.message || 'Erreur inconnue',
+          status: error.response?.status
+        });
       }
 
-      // Réessaye après 5 secondes
-      if (this.isActive) {
+      // Réessaye après 5 secondes seulement pour les erreurs réseau
+      if (this.isActive && !error.response) {
         setTimeout(() => this.fetchData(), 5000);
       }
     }
   }
 }
 
-export default new PollingService();
+const pollingService = new PollingService();
+
+export { pollingService };
+
+export default pollingService;

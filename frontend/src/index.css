@@ -207,6 +207,26 @@ code {
   }
 }
 
+/* Styles spécifiques pour le carrousel - Suppression des effets de flou et de teinte rose */
+#heroCarousel .carousel-item,
+#heroCarousel .carousel-inner,
+#heroCarousel .carousel-slide,
+#heroCarousel .carousel-item img {
+  filter: none !important;
+  -webkit-filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-blend-mode: normal !important;
+  mix-blend-mode: normal !important;
+  background-color: transparent !important;
+}
+
+#heroCarousel .carousel-slide::before,
+#heroCarousel .carousel-slide::after {
+  display: none !important;
+  content: none !important;
+}
+
 .carousel-control-prev,
 .carousel-control-next {
   width: 60px;

@@ -1,13 +1,14 @@
 import axios from 'axios';
+import { API_CONFIG } from '../config/api';
 
-const API_URL = 'http://localhost:5000/api';
-
-// Créer une instance axios avec une configuration de base
+// Créer une instance axios avec la configuration de base
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: API_CONFIG.baseURL,
+  timeout: API_CONFIG.timeout,
   headers: {
-    'Content-Type': 'application/json',
+    ...API_CONFIG.headers,
   },
+  withCredentials: true, // Important pour les cookies de session
 });
 
 // Intercepteur pour ajouter le token d'authentification
@@ -23,15 +24,31 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status;
+    
+    if (status === 401) {
       // Rediriger vers la page de connexion si non authentifié
       localStorage.removeItem('token');
       window.location.href = '/login';
+    } else if (status === 403) {
+      // Accès refusé
+      console.error('Accès refusé :', error.response?.data?.message || 'Droits insuffisants');
+    } else if (status === 404) {
+      console.error('Ressource non trouvée :', error.config.url);
+    } else if (status >= 500) {
+      console.error('Erreur serveur :', error.response?.data?.message || 'Erreur interne du serveur');
     }
-    return Promise.reject(error);
+    
+    return Promise.reject(error.response?.data || error.message);
   }
 );
 
+/**
+ * Fonction utilitaire pour effectuer des requêtes HTTP
+ * @param {string} url - L'URL à appeler
+ * @param {Object} options - Options de la requête
+ * @returns {Promise<Object>} - Les données de la réponse
+ */
 /**
  * Fonction utilitaire pour effectuer des requêtes HTTP
  * @param {string} url - L'URL à appeler
@@ -44,11 +61,16 @@ const request = async (url, options = {}) => {
       url,
       method: options.method || 'GET',
       data: options.body,
-      headers: options.headers,
+      headers: {
+        ...options.headers,
+      },
+      withCredentials: options.withCredentials || false,
+      params: options.params,
     });
     return response.data;
   } catch (error) {
-    throw error.response?.data || error.message;
+    // L'erreur est déjà traitée par l'intercepteur
+    throw error;
   }
 };
 
@@ -68,17 +90,18 @@ export const del = (url, options = {}) =>
 // Export des méthodes d'API
 const apiService = {
   // Authentification
-  login: (credentials) => post('/auth/login', credentials),
-  register: (userData) => post('/auth/register', userData),
-  getProfile: () => get('/auth/me'),
+  login: (credentials) => post('/auth/login', credentials, { withCredentials: true }),
+  register: (userData) => post('/auth/register', userData, { withCredentials: true }),
+  getProfile: () => get('/auth/me', {}, { withCredentials: true }),
 
   // Bouquets
   getBouquets: () => get('/bouquets'),
   getBouquet: (id) => get(`/bouquets/${id}`),
-  createBouquet: (data) => post('/bouquets', data),
-  updateBouquet: (id, data) => put(`/bouquets/${id}`, data),
-  deleteBouquet: (id) => del(`/bouquets/${id}`),
-  likeBouquet: (id) => post(`/bouquets/${id}/like`),
+  createBouquet: (data) => post('/bouquets', data, { withCredentials: true }),
+  updateBouquet: (id, data) => put(`/bouquets/${id}`, data, { withCredentials: true }),
+  deleteBouquet: (id) => del(`/bouquets/${id}`, {}, { withCredentials: true }),
+  likeBouquet: (id) => post(`/bouquets/${id}/like`, {}, { withCredentials: true }),
+  unlikeBouquet: (id) => del(`/bouquets/${id}/like`, {}, { withCredentials: true }),
 
   // Fleurs
   getFleurs: () => get('/fleurs'),
